@@ -29,7 +29,11 @@ RUN chmod +x /docker-entrypoint.sh
 ENV PORT=8080 \
     NODE_ENV=production \
     LAYOUT_PATH=/var/cms-layout/layout.json \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    OTEL_SERVICE_NAME=sync-consulting \
+    OTEL_TRACES_EXPORTER=otlp \
+    OTEL_METRICS_EXPORTER=otlp \
+    OTEL_LOGS_EXPORTER=none
 
 EXPOSE 8080
 ENTRYPOINT ["/docker-entrypoint.sh"]

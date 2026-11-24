@@ -12,6 +12,11 @@
     "preview": "vite preview --port 5174"
   },
   "dependencies": {
+    "@opentelemetry/auto-instrumentations-node": "^0.67.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.208.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.208.0",
+    "@opentelemetry/sdk-metrics": "^2.2.0",
+    "@opentelemetry/sdk-node": "^0.208.0",
     "@koa/router": "^15.7.0",
     "@puckeditor/core": "^0.23.0",
     "koa": "^3.2.1",
