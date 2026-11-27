@@ -17,11 +17,6 @@ envsubst '${PORT}' < /etc/nginx/templates/default.conf.template \
   > /etc/nginx/conf.d/default.conf
 
 export LAYOUT_PATH
-# Node loads tracing.js first, then cms/server.js.
-if [ -n "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" ]; then
-  export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--import /app/cms/tracing.js"
-fi
-
 node /app/cms/server.js &
 
 exec nginx -g 'daemon off;'
