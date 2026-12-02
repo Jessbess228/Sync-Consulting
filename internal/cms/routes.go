@@ -19,7 +19,6 @@ func Mount(router *http.ServeMux, config Config) {
 	router.HandleFunc("GET /cms-api/public-layout", api.publicLayout)
 	router.HandleFunc("PUT /cms-api/layout", api.putLayout)
 	router.HandleFunc("POST /cms-api/bookings", api.book)
-	router.HandleFunc("GET /website-builder/layout.json", api.publicLayout)
 }
 
 type api struct {

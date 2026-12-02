@@ -9,7 +9,22 @@ function isValidLayout(data: unknown): data is Data {
 export function emptyLayout(): Data {
   return {
     root: { props: { title: 'Sync Consulting' } },
-    content: [],
+    content: [
+      {
+        type: 'Footer',
+        props: {
+          brand: 'Sync Consulting',
+          contact: '',
+          link1Label: '',
+          link1Href: '#',
+          link2Label: '',
+          link2Href: '#',
+          link3Label: '',
+          link3Href: '#',
+          id: 'Footer-empty',
+        },
+      },
+    ],
   }
 }
 
@@ -31,11 +46,7 @@ async function requestLayout(url: string, init?: RequestInit): Promise<Data> {
 }
 
 export async function fetchPublicLayout(): Promise<Data> {
-  try {
-    return await requestLayout(`${CMS_API}/public-layout`)
-  } catch {
-    return requestLayout(`${import.meta.env.BASE_URL}layout.json`)
-  }
+  return requestLayout(`${CMS_API}/public-layout`)
 }
 
 export async function checkCmsSession(): Promise<boolean> {
