@@ -38,6 +38,8 @@ func Load(appRoot string) Config {
 		},
 	}
 
+	config.LayoutPath = seedLayout(config.LayoutPath, filepath.Join(appRoot, "public", "layout.json"))
+
 	if config.Password == "" {
 		log.Print("CMS_PASSWORD is not set. Admin login and save are locked.")
 	}

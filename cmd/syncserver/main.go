@@ -19,7 +19,7 @@ import (
 // then listen until Cloud Run (or Ctrl-C) asks us to stop.
 func main() {
 	appRoot := getenv("APP_ROOT", ".")
-	distDir := getenv("STATIC_ROOT", filepath.Join(appRoot, "website-builder"))
+	distDir := getenv("STATIC_ROOT", filepath.Join(appRoot, "dist"))
 	port := getenv("PORT", "8080")
 
 	config := cms.Load(appRoot)

@@ -26,6 +26,11 @@ func Mount(router *http.ServeMux, distDir string) {
 		if _, err := os.Stat(filepath.Join(distDir, name)); err != nil {
 			name = "index.html"
 		}
+		// FileServer 301s /index.html to "./" which loops on /website-builder/.
+		if name == "index.html" {
+			http.ServeFile(w, r, filepath.Join(distDir, "index.html"))
+			return
+		}
 		r.URL.Path = "/" + name
 		files.ServeHTTP(w, r)
 	})

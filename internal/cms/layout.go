@@ -18,8 +18,25 @@ func layoutValid(raw json.RawMessage) bool {
 	return json.Unmarshal(raw, &doc) == nil && doc.Content != nil
 }
 
-// Read layout.json off disk. the cases of a Missing file, bad JSON, or a good file each get
-// their own status
+// If LAYOUT_PATH is missing, copy public/layout.json there (or use that file if the copy fails).
+func seedLayout(path, baked string) string {
+	if _, err := os.Stat(path); err == nil {
+		return path
+	}
+	data, err := os.ReadFile(baked)
+	if err != nil {
+		return path
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return baked
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return baked
+	}
+	return path
+}
+
+// Read layout.json off disk. Missing file, bad JSON, or a good file each get their own status.
 func readLayout(path string) (int, any) {
 	data, err := os.ReadFile(path)
 	if err != nil {
