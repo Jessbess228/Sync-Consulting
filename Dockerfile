@@ -1,35 +1,34 @@
-# Cloud Run: Website builder SPA (/website-builder/) + Koa CMS (/cms-api).
-# Deploy separately; set SYNC_APP_ORIGIN on the portfolio Website service to this URL.
+# Cloud Run: website builder SPA (/website-builder/) + CMS (/cms-api) via syncserver (Go).
+# Set SYNC_APP_ORIGIN on the portfolio Website service to this URL.
 
-FROM node:22-bookworm-slim AS build
+FROM node:22-bookworm-slim AS frontend
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:22-bookworm-slim
+FROM golang:1.24-bookworm AS gobuild
+WORKDIR /src
+COPY go.mod ./
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /syncserver ./cmd/syncserver
+
+FROM debian:bookworm-slim
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends nginx gettext-base \
-    && rm -rf /var/lib/apt/lists/* \
-    && rm -f /etc/nginx/sites-enabled/default
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
-COPY cms ./cms
-COPY public ./public
-
-COPY --from=build /app/dist /usr/share/nginx/html/website-builder
-
-COPY nginx.conf.template /etc/nginx/templates/default.conf.template
-COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+COPY --from=frontend /app/dist /website-builder
+COPY --from=gobuild /syncserver /usr/local/bin/syncserver
+RUN mkdir -p /var/cms-layout
 
 ENV PORT=8080 \
-    NODE_ENV=production \
-    LAYOUT_PATH=/var/cms-layout/layout.json \
-    PYTHONDONTWRITEBYTECODE=1
+    APP_ROOT=/app \
+    STATIC_ROOT=/website-builder \
+    LAYOUT_PATH=/var/cms-layout/layout.json
 
 EXPOSE 8080
-ENTRYPOINT ["/docker-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/syncserver"]
